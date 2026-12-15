@@ -1,0 +1,3 @@
+# Only needed for OpenAI mode (embeddings + LLM generation).
+# Offline mode (BM25 + extractive) runs on the Python standard library alone.
+openai>=1.40
