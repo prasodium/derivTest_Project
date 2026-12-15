@@ -100,3 +100,7 @@ python -m unittest discover -s tests -v
 ```
 
 The tests run offline. They cover the stemmer and tokenizer, retrieval ranking, each validator check on hand-written bad drafts, an end-to-end run, the swapped fixture, running each stage on its own, and byte-identical reruns.
+
+## License
+
+Released under the [MIT License](LICENSE).
