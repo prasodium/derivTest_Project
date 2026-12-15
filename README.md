@@ -19,6 +19,21 @@ cp .env.example .env          # then put your OPENAI_API_KEY in .env
 
 Make targets: `make run`, `make offline`, `make validate`, `make test`, `make clean`.
 
+## Chat UI (Streamlit)
+
+```bash
+.venv/bin/pip install -r requirements.txt     # installs openai + streamlit
+.venv/bin/streamlit run app.py                # or: make ui PYTHON=.venv/bin/python
+```
+
+Opens at http://localhost:8501. Type a question in the chat box, or click one of the example questions in the sidebar. Each reply shows:
+- the answer and its sources (doc_id and title), or a clear "not enough evidence" message with the reason;
+- how the answer was produced: written by the LLM, reused from a similar earlier question (with the similarity score), extracted from the KB, or refused before generation;
+- whether it passed validation;
+- expandable **retrieved evidence** (top 3 passages with scores) and **validation checks** (V1–V7).
+
+The sidebar lets you switch between Auto, OpenAI and Offline mode, pick the retriever, turn reuse of similar answers on or off and set its threshold, upload a different `kb_documents.json`, browse the documents, and see this session's API calls and cache hits. Every question goes through the same retrieval, evidence gate, caches and validation gate as `python main.py` (see `rag/service.py`).
+
 ## Stages
 
 Each stage can be run on its own and reads the previous stage's output from disk:

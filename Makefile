@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: run offline validate test clean install
+.PHONY: run offline validate test clean install ui
 
 install:          ## install optional OpenAI dependency
 	$(PYTHON) -m pip install -r requirements.txt
@@ -10,6 +10,9 @@ run:              ## full pipeline (OpenAI if OPENAI_API_KEY is set, else offlin
 
 offline:          ## full pipeline with no network (BM25 + extractive)
 	$(PYTHON) main.py --mode offline
+
+ui:               ## chat UI in the browser (needs streamlit: make install)
+	$(PYTHON) -m streamlit run app.py
 
 validate:         ## check generated artifacts
 	$(PYTHON) validate.py

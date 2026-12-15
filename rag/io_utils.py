@@ -55,16 +55,21 @@ def _require_str(item: Any, key: str, name: str, idx: int) -> str:
 
 
 def load_documents(path: Path) -> list[Document]:
-    data = _require_list(read_json(path), path.name)
+    return parse_documents(read_json(path), path.name)
+
+
+def parse_documents(data: Any, name: str = "kb_documents.json") -> list[Document]:
+    """Validate already-parsed JSON (e.g. an uploaded file) against the KB schema."""
+    data = _require_list(data, name)
     docs, seen = [], set()
     for i, item in enumerate(data):
         doc = Document(
-            doc_id=_require_str(item, "doc_id", path.name, i),
-            title=_require_str(item, "title", path.name, i),
-            text=_require_str(item, "text", path.name, i),
+            doc_id=_require_str(item, "doc_id", name, i),
+            title=_require_str(item, "title", name, i),
+            text=_require_str(item, "text", name, i),
         )
         if doc.doc_id in seen:
-            raise InputError(f"duplicate doc_id '{doc.doc_id}' in {path.name}")
+            raise InputError(f"duplicate doc_id '{doc.doc_id}' in {name}")
         seen.add(doc.doc_id)
         docs.append(doc)
     return docs

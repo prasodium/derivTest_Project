@@ -187,6 +187,9 @@ sequenceDiagram
 ### 4.2b Semantic answer cache (`rag/semantic_cache.py`)
 Saves chat calls, the most expensive part of a run, by reusing the answer of an earlier question that means the same thing. The lookup runs before every chat call. The question's embedding is already cached from retrieval, so the lookup costs nothing. A cached answer is reused only if all of these hold: cosine similarity ≥ 0.90; the retrieved context fingerprint is identical (sha256 of the sorted `(doc_id, chunk_text)` pairs); at most 1 knowledge-base term differs between the questions; negation and numbers are the same; the chat model and prompt hash are the same. A reused answer is a draft like any other and **still goes through the validation gate** against the current query's context. Entries persist in `.cache/openai/semantic_answers.json`, which is written atomically. Each answer records `answer_source` and `semantic_match`.
 
+### 4.2c Interactive chat UI (`app.py`, `rag/service.py`)
+`RAGService` builds the index and chunk embeddings once, then answers one question at a time through the same steps as the batch pipeline: retrieve, evidence gate, semantic cache or LLM or extractive, then `finalize()`, which runs the validation gate. `app.py` is a Streamlit chat front end on top of it. The service is cached with `st.cache_resource`, keyed by mode, retriever, KB content and cache settings, so the index isn't rebuilt on every message. The UI shows the answer and sources, how the answer was produced, the validation result, and expandable panels for the retrieved evidence and the V1–V7 checks.
+
 ### 4.3 Ingest (`rag/ingest.py`, `rag/text.py`)
 - **Schema validation.** Each doc needs non-empty `doc_id`, `title` and `text`; each query needs `query_id` and `question`. Duplicate IDs are rejected, and malformed input fails with a clear error.
 - **Chunking.** Sentence split, then sliding windows of 3 sentences with stride 2. Short docs become one chunk. The title is added to the *indexed* text, but the returned chunk text is the original.
@@ -238,6 +241,7 @@ If any check fails, the final answer becomes `INSUFFICIENT_EVIDENCE` with `used_
 deriv test/
 ├── main.py                  # CLI: python main.py [all|retrieve|generate|validate] [--mode ...]
 ├── validate.py              # artifact checker (exit code ≠ 0 on failure)
+├── app.py                   # Streamlit chat UI (streamlit run app.py)
 ├── Makefile                 # make run | make validate | make test
 ├── requirements.txt         # openai (only needed for OpenAI mode)
 ├── .env                     # OPENAI_API_KEY (gitignored, local only)
