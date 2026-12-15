@@ -1,0 +1,72 @@
+[
+  {
+    "query_id": "Q1",
+    "question": "My withdrawal is pending for a long time. Can support approve it manually?",
+    "retrieved_doc_ids": [
+      "D2",
+      "D5",
+      "D1"
+    ],
+    "answer": "Support agents cannot bypass a manual review. [D2]",
+    "citations": [
+      "D2"
+    ],
+    "used_fallback": false,
+    "draft_answer": "Support agents cannot bypass a manual review. [D2]",
+    "fallback_stage": null,
+    "fallback_reason": null,
+    "generator": "openai:gpt-4o-mini"
+  },
+  {
+    "query_id": "Q2",
+    "question": "I uploaded a screenshot of my bank app as proof of address. Is that acceptable?",
+    "retrieved_doc_ids": [
+      "D4",
+      "D1",
+      "D2"
+    ],
+    "answer": "Screenshots are not accepted as proof of address documents. [D4]",
+    "citations": [
+      "D4"
+    ],
+    "used_fallback": false,
+    "draft_answer": "Screenshots are not accepted as proof of address documents. [D4]",
+    "fallback_stage": null,
+    "fallback_reason": null,
+    "generator": "openai:gpt-4o-mini"
+  },
+  {
+    "query_id": "Q3",
+    "question": "What leverage do you offer on forex?",
+    "retrieved_doc_ids": [
+      "D5",
+      "D3",
+      "D2"
+    ],
+    "answer": "INSUFFICIENT_EVIDENCE",
+    "citations": [],
+    "used_fallback": true,
+    "draft_answer": "INSUFFICIENT_EVIDENCE",
+    "fallback_stage": "generator",
+    "fallback_reason": "model reported the context does not answer the question",
+    "generator": "openai:gpt-4o-mini"
+  },
+  {
+    "query_id": "Q4",
+    "question": "I lost access to my email and cannot reset my password. What should I do?",
+    "retrieved_doc_ids": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "answer": "If you no longer have access to your email, support must verify your identity before updating the email address. [D1]",
+    "citations": [
+      "D1"
+    ],
+    "used_fallback": false,
+    "draft_answer": "If you no longer have access to your email, support must verify your identity before updating the email address. [D1]",
+    "fallback_stage": null,
+    "fallback_reason": null,
+    "generator": "openai:gpt-4o-mini"
+  }
+]

@@ -1,0 +1,257 @@
+[
+  {
+    "query_id": "Q1",
+    "question": "My withdrawal is pending for a long time. Can support approve it manually?",
+    "retriever": "hybrid",
+    "query_terms": [
+      "withdrawal",
+      "pend",
+      "long",
+      "time",
+      "support",
+      "approv",
+      "manual"
+    ],
+    "terms_not_in_kb": [
+      "pend",
+      "long",
+      "time",
+      "approv"
+    ],
+    "results": [
+      {
+        "rank": 1,
+        "doc_id": "D2",
+        "title": "Withdrawal review",
+        "chunk_id": "D2#0",
+        "chunk_text": "Withdrawals may be placed into manual review when account verification is incomplete or unusual activity is detected. Support agents cannot bypass a manual review. Users should be asked to wait for the compliance team to finish the review.",
+        "score": 0.032787,
+        "bm25": 4.3853,
+        "dense": 0.6448,
+        "coverage": 0.4286
+      },
+      {
+        "rank": 2,
+        "doc_id": "D5",
+        "title": "Leverage changes",
+        "chunk_id": "D5#0",
+        "chunk_text": "Leverage limits depend on jurisdiction, account type, and instrument category. Support should not state a single universal leverage value unless it is explicitly present in the policy document for that user segment.",
+        "score": 0.031514,
+        "bm25": 0.5411,
+        "dense": 0.1327,
+        "coverage": 0.1429
+      },
+      {
+        "rank": 3,
+        "doc_id": "D1",
+        "title": "Password reset",
+        "chunk_id": "D1#0",
+        "chunk_text": "If a user cannot log in, they can reset their password from the login page. Password reset links expire after 30 minutes. If the user no longer has access to their email, support must verify identity before updating the email address.",
+        "score": 0.031498,
+        "bm25": 0.5308,
+        "dense": 0.2253,
+        "coverage": 0.1429
+      }
+    ],
+    "diagnostics": {
+      "bm25_top": [
+        "D2",
+        "D5",
+        "D1"
+      ],
+      "dense_top": [
+        "D2",
+        "D3",
+        "D4"
+      ]
+    }
+  },
+  {
+    "query_id": "Q2",
+    "question": "I uploaded a screenshot of my bank app as proof of address. Is that acceptable?",
+    "retriever": "hybrid",
+    "query_terms": [
+      "upload",
+      "screenshot",
+      "bank",
+      "app",
+      "proof",
+      "address",
+      "accept"
+    ],
+    "terms_not_in_kb": [
+      "upload",
+      "app"
+    ],
+    "results": [
+      {
+        "rank": 1,
+        "doc_id": "D4",
+        "title": "Address verification",
+        "chunk_id": "D4#0",
+        "chunk_text": "Accepted proof of address documents include utility bills and bank statements dated within the last 6 months. Screenshots are not accepted. The name and address must be clearly visible.",
+        "score": 0.032787,
+        "bm25": 7.7501,
+        "dense": 0.6363,
+        "coverage": 0.7143
+      },
+      {
+        "rank": 2,
+        "doc_id": "D1",
+        "title": "Password reset",
+        "chunk_id": "D1#0",
+        "chunk_text": "If a user cannot log in, they can reset their password from the login page. Password reset links expire after 30 minutes. If the user no longer has access to their email, support must verify identity before updating the email address.",
+        "score": 0.032002,
+        "bm25": 0.8621,
+        "dense": 0.1869,
+        "coverage": 0.1429
+      },
+      {
+        "rank": 3,
+        "doc_id": "D2",
+        "title": "Withdrawal review",
+        "chunk_id": "D2#0",
+        "chunk_text": "Withdrawals may be placed into manual review when account verification is incomplete or unusual activity is detected. Support agents cannot bypass a manual review. Users should be asked to wait for the compliance team to finish the review.",
+        "score": 0.016129,
+        "bm25": 0.0,
+        "dense": 0.2658,
+        "coverage": 0.0
+      }
+    ],
+    "diagnostics": {
+      "bm25_top": [
+        "D4",
+        "D1",
+        "D2"
+      ],
+      "dense_top": [
+        "D4",
+        "D2",
+        "D1"
+      ]
+    }
+  },
+  {
+    "query_id": "Q3",
+    "question": "What leverage do you offer on forex?",
+    "retriever": "hybrid",
+    "query_terms": [
+      "leverag",
+      "offer",
+      "forex"
+    ],
+    "terms_not_in_kb": [
+      "offer",
+      "forex"
+    ],
+    "results": [
+      {
+        "rank": 1,
+        "doc_id": "D5",
+        "title": "Leverage changes",
+        "chunk_id": "D5#0",
+        "chunk_text": "Leverage limits depend on jurisdiction, account type, and instrument category. Support should not state a single universal leverage value unless it is explicitly present in the policy document for that user segment.",
+        "score": 0.032787,
+        "bm25": 2.3155,
+        "dense": 0.567,
+        "coverage": 0.3333
+      },
+      {
+        "rank": 2,
+        "doc_id": "D3",
+        "title": "Trading account inactivity",
+        "chunk_id": "D3#0",
+        "chunk_text": "A trading account may be archived after 12 months of inactivity. Archived accounts can usually be restored after the user completes a reactivation request. Open positions must be closed before archival.",
+        "score": 0.016129,
+        "bm25": 0.0,
+        "dense": 0.196,
+        "coverage": 0.0
+      },
+      {
+        "rank": 3,
+        "doc_id": "D2",
+        "title": "Withdrawal review",
+        "chunk_id": "D2#0",
+        "chunk_text": "Withdrawals may be placed into manual review when account verification is incomplete or unusual activity is detected. Support agents cannot bypass a manual review. Users should be asked to wait for the compliance team to finish the review.",
+        "score": 0.015873,
+        "bm25": 0.0,
+        "dense": 0.1593,
+        "coverage": 0.0
+      }
+    ],
+    "diagnostics": {
+      "bm25_top": [
+        "D5",
+        "D1",
+        "D2"
+      ],
+      "dense_top": [
+        "D5",
+        "D3",
+        "D2"
+      ]
+    }
+  },
+  {
+    "query_id": "Q4",
+    "question": "I lost access to my email and cannot reset my password. What should I do?",
+    "retriever": "hybrid",
+    "query_terms": [
+      "lost",
+      "access",
+      "email",
+      "reset",
+      "password"
+    ],
+    "terms_not_in_kb": [
+      "lost"
+    ],
+    "results": [
+      {
+        "rank": 1,
+        "doc_id": "D1",
+        "title": "Password reset",
+        "chunk_id": "D1#0",
+        "chunk_text": "If a user cannot log in, they can reset their password from the login page. Password reset links expire after 30 minutes. If the user no longer has access to their email, support must verify identity before updating the email address.",
+        "score": 0.032787,
+        "bm25": 7.9053,
+        "dense": 0.5209,
+        "coverage": 0.8
+      },
+      {
+        "rank": 2,
+        "doc_id": "D2",
+        "title": "Withdrawal review",
+        "chunk_id": "D2#0",
+        "chunk_text": "Withdrawals may be placed into manual review when account verification is incomplete or unusual activity is detected. Support agents cannot bypass a manual review. Users should be asked to wait for the compliance team to finish the review.",
+        "score": 0.016129,
+        "bm25": 0.0,
+        "dense": 0.2277,
+        "coverage": 0.0
+      },
+      {
+        "rank": 3,
+        "doc_id": "D3",
+        "title": "Trading account inactivity",
+        "chunk_id": "D3#0",
+        "chunk_text": "A trading account may be archived after 12 months of inactivity. Archived accounts can usually be restored after the user completes a reactivation request. Open positions must be closed before archival.",
+        "score": 0.015873,
+        "bm25": 0.0,
+        "dense": 0.2129,
+        "coverage": 0.0
+      }
+    ],
+    "diagnostics": {
+      "bm25_top": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "dense_top": [
+        "D1",
+        "D2",
+        "D3"
+      ]
+    }
+  }
+]

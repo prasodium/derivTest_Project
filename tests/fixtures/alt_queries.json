@@ -1,0 +1,6 @@
+[
+  {"query_id": "alpha", "question": "I lost my authenticator phone. How do I turn off two-factor authentication?"},
+  {"query_id": "beta", "question": "Can I use my expired passport to verify my identity?"},
+  {"query_id": "gamma", "question": "What is the weather forecast for Paris tomorrow?"},
+  {"query_id": "delta", "question": "I still have money in my account. Can I close it right now?"}
+]

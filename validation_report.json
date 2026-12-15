@@ -1,0 +1,62 @@
+[
+  {
+    "query_id": "Q1",
+    "passed": true,
+    "issues": [],
+    "checks": {
+      "V1": true,
+      "V2": true,
+      "V3": true,
+      "V4": true,
+      "V5": true,
+      "V6": true,
+      "V7": true
+    },
+    "action": "kept"
+  },
+  {
+    "query_id": "Q2",
+    "passed": true,
+    "issues": [],
+    "checks": {
+      "V1": true,
+      "V2": true,
+      "V3": true,
+      "V4": true,
+      "V5": true,
+      "V6": true,
+      "V7": true
+    },
+    "action": "kept"
+  },
+  {
+    "query_id": "Q3",
+    "passed": true,
+    "issues": [],
+    "checks": {
+      "V1": null,
+      "V2": null,
+      "V3": null,
+      "V4": null,
+      "V5": null,
+      "V6": null,
+      "V7": true
+    },
+    "action": "fallback_upstream"
+  },
+  {
+    "query_id": "Q4",
+    "passed": true,
+    "issues": [],
+    "checks": {
+      "V1": true,
+      "V2": true,
+      "V3": true,
+      "V4": true,
+      "V5": true,
+      "V6": true,
+      "V7": true
+    },
+    "action": "kept"
+  }
+]

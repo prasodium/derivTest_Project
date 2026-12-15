@@ -1,0 +1,32 @@
+[
+  {
+    "query_id": "Q1",
+    "status": "answered",
+    "answer": "Support agents cannot bypass a manual review. [D2]",
+    "citations": [
+      "D2"
+    ]
+  },
+  {
+    "query_id": "Q2",
+    "status": "answered",
+    "answer": "Screenshots are not accepted as proof of address documents. [D4]",
+    "citations": [
+      "D4"
+    ]
+  },
+  {
+    "query_id": "Q3",
+    "status": "fallback",
+    "answer": "INSUFFICIENT_EVIDENCE",
+    "citations": []
+  },
+  {
+    "query_id": "Q4",
+    "status": "answered",
+    "answer": "If you no longer have access to your email, support must verify your identity before updating the email address. [D1]",
+    "citations": [
+      "D1"
+    ]
+  }
+]

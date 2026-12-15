@@ -1,0 +1,22 @@
+[
+  {
+    "doc_id": "KB-210",
+    "title": "Deposit limits",
+    "text": "Daily deposit limits are set per payment method. Card deposits are limited to 5000 USD per day. Bank transfer deposits have no daily limit but may take up to 3 business days to arrive."
+  },
+  {
+    "doc_id": "KB-101",
+    "title": "Two-factor authentication",
+    "text": "Users can enable two-factor authentication from the security settings page. If a user loses their authenticator device, support must verify identity before disabling two-factor authentication. Backup codes can be used once each."
+  },
+  {
+    "doc_id": "KB-305",
+    "title": "Account closure",
+    "text": "Users may request account closure at any time. Accounts with a positive balance cannot be closed until all funds are withdrawn. Closed accounts cannot be reopened."
+  },
+  {
+    "doc_id": "KB-007",
+    "title": "Proof of identity",
+    "text": "Accepted identity documents are a valid passport, national identity card or driving licence. Expired documents are not accepted. Photos must show all four corners of the document."
+  }
+]

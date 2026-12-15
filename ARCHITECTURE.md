@@ -167,12 +167,12 @@ sequenceDiagram
 ## 4. Components
 
 ### 4.1 Configuration and secrets (`rag/config.py`, `.env`)
-- `python-dotenv` loads `.env` at startup. The variables:
+- A small standard-library loader in `config.py` reads `.env` at startup (no `python-dotenv` dependency) and never overrides variables that are already set. The variables:
   - `OPENAI_API_KEY`: required for OpenAI mode.
   - `OPENAI_MODEL`: chat model. Optional; a sensible default is set in `config.py`.
   - `OPENAI_EMBED_MODEL`: embedding model. Optional; default `text-embedding-3-small`.
 - **Mode resolution:** the CLI flag `--mode openai|offline|auto` defaults to `auto`. In `auto`, OpenAI is used if a key is present, and offline otherwise. The mode in effect is recorded in `run_summary.md` and in every answer's `generator` field.
-- All thresholds live in one place: `TOP_K=3`, `CHUNK_SENTENCES=2`, `CHUNK_STRIDE=1`, `MIN_FUSED_SCORE`, `MIN_COVERAGE`, `MIN_DENSE_SIM`, `MIN_CLAIM_SUPPORT=0.6`, `FALLBACK_TOKEN="INSUFFICIENT_EVIDENCE"`.
+- All thresholds live in one place: `top_k=3`, `chunk_sentences=3`, `chunk_stride=2`, `min_coverage=0.20`, `min_dense_sim=0.35`, `min_sentence_support=0.30`, `secondary_doc_ratio=0.60`, `min_claim_support=0.60`, `FALLBACK_TOKEN="INSUFFICIENT_EVIDENCE"`.
 - Committed: `.env.example`. Never committed: `.env`, `.cache/`, `.work/`.
 
 ### 4.2 OpenAI client wrapper (`rag/openai_client.py`)
@@ -182,7 +182,7 @@ sequenceDiagram
 
 ### 4.3 Ingest (`rag/ingest.py`, `rag/text.py`)
 - **Schema validation.** Each doc needs non-empty `doc_id`, `title` and `text`; each query needs `query_id` and `question`. Duplicate IDs are rejected, and malformed input fails with a clear error.
-- **Chunking.** Sentence split, then sliding windows of 2 sentences with stride 1. Short docs become one chunk. The title is added to the *indexed* text, but the returned chunk text is the original.
+- **Chunking.** Sentence split, then sliding windows of 3 sentences with stride 2. Short docs become one chunk. The title is added to the *indexed* text, but the returned chunk text is the original.
 - **Normalization (lexical path).** Lowercase, split on non-alphanumerics, remove stopwords, apply a light stemmer (`manually→manual`). Numbers are kept as tokens.
 
 ### 4.4 Retriever (`rag/retriever.py`)
@@ -199,11 +199,11 @@ Short-circuits to `INSUFFICIENT_EVIDENCE` with no LLM call when either of these 
 
 ### 4.6 Generator (`rag/generator.py`)
 **OpenAIGenerator (primary).** The prompt contract is:
-- *System:* "Answer only using the provided context. Every sentence must end with the [doc_id] it comes from. Do not add numbers, values, or policies not present in the context. If the context does not directly answer the question, return INSUFFICIENT_EVIDENCE."
+- *System:* "Answer only using the provided context. Every sentence must list the doc_id(s) it is based on. Do not add numbers, values, or policies not present in the context. If the context does not answer the question, set insufficient=true."
 - *User:* the question and the context, each chunk tagged `[doc_id] title: text`.
-- *Response:* `{"answer": str, "citations": [doc_id], "insufficient": bool}`. Invalid JSON is retried once, then becomes a fallback.
+- *Response:* `{"insufficient": bool, "sentences": [{"text": str, "citations": [doc_id]}]}`. **The code, not the model, builds the answer text** (`sentence [D2] sentence [D4]`), so inline markers always mirror the per-sentence citations. The first test run showed that gpt-4o-mini often leaves out inline markers when asked to write them itself. Citation IDs are passed through unchanged, so a wrong ID (e.g. `"2"` instead of `"D2"`) is caught by V2. A network or JSON error sends that query to the extractive backup.
 
-**ExtractiveGenerator (offline and backup).** It picks the highest-overlap KB sentences from the retrieved chunks and adds inline citations. Grounding holds by construction because the output is copied from the KB.
+**ExtractiveGenerator (offline and backup).** It picks the highest-overlap KB sentences (IDF-weighted, at most 3) from the top doc, and from other retrieved docs only if they scored at least 60% of the top doc. It then adds inline citations. Grounding holds by construction because the output is copied from the KB.
 
 ### 4.7 Validation gate (`rag/validator.py`): the final authority
 | # | Check | Heuristic |
@@ -232,7 +232,7 @@ deriv test/
 ├── main.py                  # CLI: python main.py [all|retrieve|generate|validate] [--mode ...]
 ├── validate.py              # artifact checker (exit code ≠ 0 on failure)
 ├── Makefile                 # make run | make validate | make test
-├── requirements.txt         # openai, python-dotenv
+├── requirements.txt         # openai (only needed for OpenAI mode)
 ├── .env                     # OPENAI_API_KEY (gitignored, local only)
 ├── .env.example             # template committed to the repo
 ├── .gitignore               # .env, .cache/, .work/, __pycache__/
@@ -282,7 +282,7 @@ python -m unittest                     # tests (offline, no key needed)
 |---|---|---|
 | Withdrawal pending, can support approve manually? | Withdrawal review | Answered: agents cannot bypass manual review; the user must wait for compliance. |
 | Screenshot as proof of address? | Address verification | Answered: screenshots are not accepted; a utility bill or bank statement ≤ 6 months old is. V6 guards polarity. |
-| What leverage on forex? | Leverage changes | **Hardest.** Retrieval is strong, but the KB has no forex value. An LLM may be tempted to state a number such as "1:500"; V5 blocks that. The answer should only say that leverage depends on jurisdiction, account type and instrument, or fall back. |
+| What leverage on forex? | Leverage changes | **Hardest.** Retrieval is strong, but the KB has no forex value. An LLM may be tempted to state a number such as "1:500"; V5 blocks that. Observed: in OpenAI mode the model returns `insufficient` (fallback); in offline mode the extractive answer says only that leverage depends on jurisdiction, account type and instrument. |
 | Lost email access, can't reset password | Password reset | Answered: support must verify identity before updating the email. |
 
 ---
