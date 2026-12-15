@@ -6,10 +6,12 @@ Both generators only ever see the retrieved chunks for the query. Their output i
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from typing import Any, Callable
 
 from .config import FALLBACK_TOKEN, Settings
+from .semantic_cache import SemanticAnswerCache
 from .text import content_set, content_tokens, split_sentences, unique_in_order
 
 log = logging.getLogger(__name__)
@@ -27,6 +29,8 @@ def _draft(rec: dict, answer: str, citations: list[str], generator: str,
         "fallback_stage": fallback_stage,
         "fallback_reason": reason,
         "generator": generator,
+        "answer_source": "extractive" if generator.startswith("extractive") else "llm",
+        "semantic_match": None,
     }
 
 
@@ -141,21 +145,52 @@ def _clean_ids(raw: Any) -> list[str]:
     return unique_in_order(str(c).strip().strip("[]").strip() for c in raw if str(c).strip())
 
 
+PROMPT_VERSION = hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:12]
+
+
 class OpenAIGenerator:
-    def __init__(self, client, backup: ExtractiveGenerator) -> None:
+    def __init__(self, client, backup: ExtractiveGenerator, cache: SemanticAnswerCache | None = None) -> None:
         self.client = client
         self.backup = backup
+        self.cache = cache
         self.name = f"openai:{client.chat_model}"
+        self.chat_calls = 0  # chat requests issued (exact-cache hits included)
+
+    def _question_vector(self, rec: dict) -> list[float] | None:
+        try:
+            # Already embedded during retrieval, so this is normally an exact-cache hit.
+            return self.client.embed([rec["question"]])[0]
+        except Exception as exc:
+            log.warning("could not embed %s for semantic cache (%s)", rec["query_id"], exc)
+            return None
 
     def generate(self, rec: dict) -> dict[str, Any]:
-        try:
-            data = self.client.chat_json(build_messages(rec))
-        except Exception as exc:  # network, auth, malformed JSON...
-            log.warning("OpenAI generation failed for %s (%s); using extractive backup", rec["query_id"], exc)
-            draft = self.backup.generate(rec)
-            draft["generator"] = "extractive (openai error)"
-            return draft
+        vector = self._question_vector(rec) if self.cache else None
+        hit = self.cache.lookup(rec, vector, self.client.chat_model, PROMPT_VERSION) if vector else None
 
+        if hit:
+            log.info("semantic cache hit for %s (similarity %.3f to %r): chat call skipped",
+                     rec["query_id"], hit.similarity, hit.entry["question"])
+            data = hit.entry["response"]
+        else:
+            try:
+                data = self.client.chat_json(build_messages(rec))
+                self.chat_calls += 1
+            except Exception as exc:  # network, auth, malformed JSON...
+                log.warning("OpenAI generation failed for %s (%s); using extractive backup", rec["query_id"], exc)
+                draft = self.backup.generate(rec)
+                draft["generator"] = "extractive (openai error)"
+                return draft
+            if self.cache and vector:
+                self.cache.add(rec, vector, self.client.chat_model, PROMPT_VERSION, data)
+
+        draft = self._to_draft(rec, data)
+        if hit:
+            draft["answer_source"] = "semantic_cache"
+            draft["semantic_match"] = {"question": hit.entry["question"], "similarity": round(hit.similarity, 4)}
+        return draft
+
+    def _to_draft(self, rec: dict, data: dict) -> dict[str, Any]:
         sentences = data.get("sentences") if isinstance(data.get("sentences"), list) else []
         if data.get("insufficient") is True or not sentences:
             return fallback_draft(rec, self.name, "generator", "model reported the context does not answer the question")

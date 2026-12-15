@@ -9,12 +9,14 @@
 ## Results
 - 4 queries: **3 answered**, 1 fallback (1 refused before/at generation, 0 converted by the validation gate)
 
-| query | status | citations | action | issues |
-|---|---|---|---|---|
-| Q1 | answered | D2 | kept | 0 |
-| Q2 | answered | D4 | kept | 0 |
-| Q3 | fallback | - | fallback_upstream | 0 |
-| Q4 | answered | D1 | kept | 0 |
+| query | status | citations | action | answer source | issues |
+|---|---|---|---|---|---|
+| Q1 | answered | D2 | kept | llm | 0 |
+| Q2 | answered | D4 | kept | llm | 0 |
+| Q3 | fallback | - | fallback_upstream | llm | 0 |
+| Q4 | answered | D1 | kept | llm | 0 |
+
+**Semantic answer cache:** 0 answer(s) reused from similar earlier questions (similarity >= 0.9, same retrieved context), so 0 chat call(s) were not needed. Reused answers still passed the validation gate.
 
 ## Retrieval method
 **Hybrid**: BM25 (lexical) and OpenAI embedding cosine (semantic), merged with Reciprocal Rank Fusion (k=60), then aggregated to the best chunk per document. BM25 catches exact policy terms; embeddings catch paraphrases ("approve it manually" vs "bypass a manual review"). RRF is rank-based, so it needs no score calibration when the fixtures change.

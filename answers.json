@@ -15,7 +15,9 @@
     "draft_answer": "Support agents cannot bypass a manual review. [D2]",
     "fallback_stage": null,
     "fallback_reason": null,
-    "generator": "openai:gpt-4o-mini"
+    "generator": "openai:gpt-4o-mini",
+    "answer_source": "llm",
+    "semantic_match": null
   },
   {
     "query_id": "Q2",
@@ -33,7 +35,9 @@
     "draft_answer": "Screenshots are not accepted as proof of address documents. [D4]",
     "fallback_stage": null,
     "fallback_reason": null,
-    "generator": "openai:gpt-4o-mini"
+    "generator": "openai:gpt-4o-mini",
+    "answer_source": "llm",
+    "semantic_match": null
   },
   {
     "query_id": "Q3",
@@ -49,7 +53,9 @@
     "draft_answer": "INSUFFICIENT_EVIDENCE",
     "fallback_stage": "generator",
     "fallback_reason": "model reported the context does not answer the question",
-    "generator": "openai:gpt-4o-mini"
+    "generator": "openai:gpt-4o-mini",
+    "answer_source": "llm",
+    "semantic_match": null
   },
   {
     "query_id": "Q4",
@@ -67,6 +73,8 @@
     "draft_answer": "If you no longer have access to your email, support must verify your identity before updating the email address. [D1]",
     "fallback_stage": null,
     "fallback_reason": null,
-    "generator": "openai:gpt-4o-mini"
+    "generator": "openai:gpt-4o-mini",
+    "answer_source": "llm",
+    "semantic_match": null
   }
 ]

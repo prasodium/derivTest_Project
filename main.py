@@ -31,7 +31,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--retriever", choices=["auto", "bm25", "dense", "hybrid"], default="auto")
     p.add_argument("--model", help="OpenAI chat model (overrides OPENAI_MODEL)")
     p.add_argument("--embed-model", help="OpenAI embedding model (overrides OPENAI_EMBED_MODEL)")
-    p.add_argument("--no-cache", action="store_true", help="ignore the OpenAI response cache")
+    p.add_argument("--no-cache", action="store_true", help="ignore the OpenAI response caches (exact and semantic)")
+    p.add_argument("--no-semantic-cache", action="store_true", help="never reuse answers of similar questions")
+    p.add_argument("--semantic-threshold", type=float, help="cosine similarity needed to reuse an answer (default 0.90)")
     p.add_argument("-q", "--quiet", action="store_true")
     return p.parse_args(argv)
 
@@ -44,6 +46,10 @@ def build_settings(args: argparse.Namespace) -> Settings:
         s.queries_path = args.queries.resolve()
     if args.out:
         s.out_dir = args.out.resolve()
+    if args.no_semantic_cache:
+        s.semantic_cache = False
+    if args.semantic_threshold is not None:
+        s.semantic_threshold = args.semantic_threshold
     if args.model:
         s.chat_model = args.model
     if args.embed_model:
@@ -53,12 +59,14 @@ def build_settings(args: argparse.Namespace) -> Settings:
 
 def print_table(answers: list[dict], report: list[dict]) -> None:
     rep = {r["query_id"]: r for r in report}
-    print(f"\n{'query':<8} {'status':<9} {'action':<22} {'citations':<12} answer")
-    print("-" * 100)
+    print(f"\n{'query':<8} {'status':<9} {'action':<22} {'source':<15} {'citations':<10} answer")
+    print("-" * 110)
     for a in answers:
         status = "fallback" if a["used_fallback"] else "answered"
-        text = a["answer"] if len(a["answer"]) <= 60 else a["answer"][:57] + "..."
-        print(f"{a['query_id']:<8} {status:<9} {rep[a['query_id']]['action']:<22} {','.join(a['citations']) or '-':<12} {text}")
+        text = a["answer"] if len(a["answer"]) <= 50 else a["answer"][:47] + "..."
+        source = a.get("answer_source") or "-"
+        print(f"{a['query_id']:<8} {status:<9} {rep[a['query_id']]['action']:<22} {source:<15} "
+              f"{','.join(a['citations']) or '-':<10} {text}")
 
 
 def main(argv: list[str] | None = None) -> int:

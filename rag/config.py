@@ -72,6 +72,11 @@ class Settings:
     # Validation gate
     min_claim_support: float = 0.60
 
+    # Semantic answer cache (OpenAI mode): reuse answers of similar earlier questions
+    semantic_cache: bool = True
+    semantic_threshold: float = 0.90  # embedding cosine similarity
+    semantic_max_term_diff: int = 1  # max differing knowledge-base terms between questions
+
     @property
     def work_dir(self) -> Path:
         return self.out_dir / ".work"

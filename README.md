@@ -60,6 +60,20 @@ Nothing depends on sample IDs, wording or document order. `tests/fixtures/` hold
 
    A draft that fails any check becomes `INSUFFICIENT_EVIDENCE`. The rejected draft and the reasons stay in `answers.json` and `validation_report.json`.
 
+## Saving OpenAI credits: two cache layers
+
+1. **Exact cache** (`.cache/openai/embeddings`, `.cache/openai/chat`): the same request is never sent twice. Rerunning the pipeline costs nothing.
+2. **Semantic answer cache** (`.cache/openai/semantic_answers.json`): when a question means the same as one already answered, its answer is reused and no chat call is made. A reused answer still goes through the validation gate. It is reused only if **all** of these hold:
+   - the embedding cosine similarity is at least `0.90` (set with `--semantic-threshold`);
+   - the retrieved evidence is identical (same documents and same chunk text);
+   - at most 1 knowledge-base term differs between the two questions;
+   - both questions have the same negation and the same numbers;
+   - the chat model and prompt version are the same.
+
+   Measured with `text-embedding-3-small`: "pending for ages" vs "pending for a long time" scored 0.956 and was reused. "screenshot" vs "utility bill" as proof of address scored 0.775 and was not reused, which is correct because those two need opposite answers.
+
+   `answers.json` marks each answer with `answer_source` (`llm`, `semantic_cache`, `extractive` or `none`), and with `semantic_match` when an answer was reused. Turn the cache off with `--no-semantic-cache`. `--no-cache` forces fresh calls.
+
 ## Reproducibility
 
 OpenAI calls use `temperature=0` and a fixed seed, and every response is cached in `.cache/openai/`. A second run on the same inputs makes no API calls and writes byte-identical files. Offline mode is fully deterministic. Your `.env` key is only read while the program runs and is never written to any output file.

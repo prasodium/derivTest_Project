@@ -20,6 +20,7 @@ from .ingest import build_chunks
 from .io_utils import InputError, load_documents, load_queries, read_json, write_json
 from .openai_client import OpenAIClient, OpenAIUnavailable
 from .retriever import BM25, Retriever
+from .semantic_cache import SemanticAnswerCache
 from .summary import write_summary
 from .validator import validate_draft
 
@@ -110,7 +111,15 @@ def stage_generate(rt: Runtime) -> list[dict[str, Any]]:
     chunks = build_chunks(load_documents(s.kb_path), s.chunk_sentences, s.chunk_stride)
     bm25 = BM25([c.index_tokens for c in chunks], k1=s.bm25_k1, b=s.bm25_b)
     extractive = ExtractiveGenerator(s, bm25.idf, bm25.vocabulary)
-    generator = OpenAIGenerator(rt.client, extractive) if rt.client else extractive
+    cache = None
+    if rt.client and s.semantic_cache:
+        cache = SemanticAnswerCache(
+            s.cache_dir / "semantic_answers.json",
+            threshold=s.semantic_threshold,
+            max_term_diff=s.semantic_max_term_diff,
+            read=s.use_cache,  # --no-cache forces fresh answers but still records them
+        )
+    generator = OpenAIGenerator(rt.client, extractive, cache) if rt.client else extractive
 
     drafts = []
     for rec in records:
@@ -120,6 +129,10 @@ def stage_generate(rt: Runtime) -> list[dict[str, Any]]:
         else:
             drafts.append(generator.generate(rec))
 
+    if cache:
+        cache.save()
+        log.info("semantic cache: %d answer(s) reused, %d LLM answer(s) (incl. exact-cache replays), %d entries stored",
+                 cache.hits, generator.chat_calls, len(cache.entries))
     write_json(s.work_dir / DRAFTS_FILE, drafts)
     log.info("generate: %d drafts with %s", len(drafts), generator.name)
     return drafts
@@ -161,6 +174,8 @@ def finalize(records: list[dict], drafts: list[dict], settings: Settings) -> tup
                 "fallback_stage": draft.get("fallback_stage") if upstream else ("validation_gate" if action != "kept" else None),
                 "fallback_reason": reason,
                 "generator": draft.get("generator"),
+                "answer_source": "none" if draft.get("fallback_stage") == "evidence_gate" else draft.get("answer_source"),
+                "semantic_match": draft.get("semantic_match"),
             }
         )
         report.append(

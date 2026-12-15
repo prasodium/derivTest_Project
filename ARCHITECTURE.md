@@ -47,7 +47,7 @@ flowchart LR
         API{{"OpenAI API<br/>/embeddings<br/>/chat/completions"}}
     end
 
-    CACHE[(".cache/openai/<br/>sha256(request) → response")]
+    CACHE[(".cache/openai/<br/>exact: sha256(request) → response<br/>semantic: similar question → answer")]
 
     subgraph ART["Output artifacts"]
         R1[(retrieval_results.json)]
@@ -134,6 +134,10 @@ sequenceDiagram
         G1-->>VAL: draft = INSUFFICIENT_EVIDENCE
     else evidence OK
         G1->>GEN: context = [D#] tagged chunks
+        GEN->>OAI: semantic cache lookup (similar question + same context?)
+        alt similar question already answered
+            OAI-->>GEN: reuse stored answer (no chat call)
+        end
         GEN->>OAI: chat(system rules + context + question), temp 0, JSON mode
         OAI->>API: POST /chat/completions (on cache miss)
         API-->>OAI: {"answer", "citations"}
@@ -179,6 +183,9 @@ sequenceDiagram
 - One place for every API call: `embed(texts) -> list[vector]` (batched) and `chat_json(messages) -> dict`.
 - **Replayability:** `temperature=0`, a fixed `seed`, and `response_format={"type":"json_object"}`. Each request is hashed as `sha256(model + payload)` and cached under `.cache/openai/`. A rerun on the same inputs makes **zero** API calls and gives identical output. `--no-cache` forces fresh calls.
 - **Resilience:** a timeout, plus 3 retries with exponential backoff on 429 and 5xx errors. If the API still fails, it logs a warning and that query falls back to the extractive path, so the run never crashes.
+
+### 4.2b Semantic answer cache (`rag/semantic_cache.py`)
+Saves chat calls, the most expensive part of a run, by reusing the answer of an earlier question that means the same thing. The lookup runs before every chat call. The question's embedding is already cached from retrieval, so the lookup costs nothing. A cached answer is reused only if all of these hold: cosine similarity ≥ 0.90; the retrieved context fingerprint is identical (sha256 of the sorted `(doc_id, chunk_text)` pairs); at most 1 knowledge-base term differs between the questions; negation and numbers are the same; the chat model and prompt hash are the same. A reused answer is a draft like any other and **still goes through the validation gate** against the current query's context. Entries persist in `.cache/openai/semantic_answers.json`, which is written atomically. Each answer records `answer_source` and `semantic_match`.
 
 ### 4.3 Ingest (`rag/ingest.py`, `rag/text.py`)
 - **Schema validation.** Each doc needs non-empty `doc_id`, `title` and `text`; each query needs `query_id` and `question`. Duplicate IDs are rejected, and malformed input fails with a clear error.

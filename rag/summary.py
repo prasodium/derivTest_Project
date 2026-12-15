@@ -116,15 +116,27 @@ def write_summary(path: Path, settings: Settings, records: list[dict], answers: 
         f"- {n} queries: **{answered} answered**, {n - answered} fallback "
         f"({upstream} refused before/at generation, {converted} converted by the validation gate)",
         "",
-        "| query | status | citations | action | issues |",
-        "|---|---|---|---|---|",
+        "| query | status | citations | action | answer source | issues |",
+        "|---|---|---|---|---|---|",
     ]
     for a in answers:
         rep = rep_by[a["query_id"]]
         status = "fallback" if a["used_fallback"] else "answered"
         out.append(
-            f"| {a['query_id']} | {status} | {', '.join(a['citations']) or '-'} | {rep['action']} | {len(rep['issues'])} |"
+            f"| {a['query_id']} | {status} | {', '.join(a['citations']) or '-'} | {rep['action']} "
+            f"| {a.get('answer_source') or '-'} | {len(rep['issues'])} |"
         )
+    reused = [a for a in answers if a.get("answer_source") == "semantic_cache"]
+    if mode == "openai":
+        out += [
+            "",
+            f"**Semantic answer cache:** {len(reused)} answer(s) reused from similar earlier questions "
+            f"(similarity >= {settings.semantic_threshold}, same retrieved context), so {len(reused)} chat call(s) "
+            "were not needed. Reused answers still passed the validation gate.",
+        ]
+        for a in reused:
+            m = a["semantic_match"]
+            out.append(f"- {a['query_id']} reused the answer to \"{m['question']}\" (cosine {m['similarity']:.3f})")
 
     out += [
         "",
